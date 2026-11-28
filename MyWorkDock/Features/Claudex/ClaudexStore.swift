@@ -274,6 +274,20 @@ final class ClaudexStore {
         onData?()
     }
 
+    /// The idle rings' background read: just the four reads the peek is drawn from (no doctor, access or list), and `fetchedAt` stays,
+    /// so the tabs keep telling their own age. Same 60 s cache as every read.
+    func refreshReadings() async {
+        guard live, !loading, unavailable == nil else { return }
+        loading = true
+        defer { loading = false }
+        async let u = parsed(["usage"], fresh: false, ClaudexParsers.usage)
+        async let c = parsed(["current"], fresh: false, ClaudexParsers.current)
+        async let ps = parsed(["pool", "status"], fresh: false, ClaudexParsers.poolStatus)
+        async let m = parsed(["pool", "members"], fresh: false, ClaudexParsers.poolMembers)
+        (usage, current, poolStatus, members) = await (u, c, ps, m)
+        onData?()
+    }
+
     /// "Retry" on the unavailable screen: forget a remembered miss (claudex may be installed by now) and read again.
     func retry() {
         guard live else { return }

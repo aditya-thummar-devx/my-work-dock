@@ -506,6 +506,27 @@ final class NotchModel {
     /// The buddy is drawn on `display`'s idle shell: wanted there, and nothing else is showing.
     func buddyShown(on display: DisplayID? = nil) -> Bool { buddyWanted(on: display) && mode(on: display) == .idle }
 
+    /// The idle ear (or corner square) draws claudex's rings: the Usage style, with an account to show. With nothing to show (claudex
+    /// off, missing or silent) the face stays.
+    var usageRingsShown: Bool { buddy.style == .usage && isEnabled(.claudex) && claudex.hasPeek }
+
+    /// The only background claudex read there is: while the Usage style is on (the buddy shown, claudex on, the screen awake), every
+    /// `usageRefreshMinutes`, starting at once. Hover and the claudex tabs read it themselves. Any other style: nothing runs.
+    @ObservationIgnored private var usageRefresh: Task<Void, Never>?
+
+    private func syncUsageRefresh() {
+        usageRefresh?.cancel()
+        usageRefresh = nil
+        guard claudex.live, buddy.on, buddy.style == .usage, isEnabled(.claudex), screenAwake else { return }
+        let every = Duration.seconds(buddy.usageRefreshMinutes * 60)
+        usageRefresh = Task { [weak self] in
+            while !Task.isCancelled {
+                await self?.claudex.refreshReadings()
+                try? await Task.sleep(for: every) // cancelled: throws, and the loop ends
+            }
+        }
+    }
+
     /// The first-launch hint hangs under the buddy that sits on the display the pointer is on (any, in snapshots).
     func hintShown(on display: DisplayID? = nil) -> Bool {
         !buddyHintSeen && buddyShown(on: display) && (display == nil || activeDisplay == nil || display == activeDisplay)
@@ -972,6 +993,7 @@ final class NotchModel {
         guard prefs != buddy else { return }
         buddy = prefs
         if let defaults { prefs.save(to: defaults) }
+        syncUsageRefresh()
         changed()
     }
 
@@ -1024,7 +1046,11 @@ final class NotchModel {
     }
 
     /// No `changed()`: only the buddy reads it, and Observation redraws that.
-    func setScreenAwake(_ awake: Bool) { screenAwake = awake }
+    func setScreenAwake(_ awake: Bool) {
+        guard awake != screenAwake else { return }
+        screenAwake = awake
+        syncUsageRefresh()
+    }
 
     /// The window layer: Mission Control (or Show Desktop) just became active or exited.
     func setMissionControlActive(_ active: Bool) {
@@ -1219,6 +1245,7 @@ final class NotchModel {
         if apply(.notes) {
             if isEnabled(.notes), isEnabled(SubMenu.notesTodo) { todoBridge.start() } else { todoBridge.stop() }
         }
+        if apply(.claudex) { syncUsageRefresh() }
     }
 
     /// Saved switches from before Claude was one menu: Agents and Sessions were menus of their own and Tokens & cost a claudex tab.

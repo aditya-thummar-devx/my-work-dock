@@ -42,7 +42,7 @@ final class BuddyTests: XCTestCase {
 
     func testRawValuesAreStable() {
         // Stored in UserDefaults.
-        XCTAssertEqual(BuddyStyle.allCases.map(\.rawValue), ["face", "pulse", "emoji", "custom"])
+        XCTAssertEqual(BuddyStyle.allCases.map(\.rawValue), ["face", "pulse", "emoji", "custom", "usage"])
         XCTAssertEqual(BuddyMotion.allCases.map(\.rawValue), ["lively", "calm", "still"])
         XCTAssertEqual(BuddyEmoji.allCases.map(\.rawValue), ["wave", "sparkle", "robot", "cat", "eyes"])
         XCTAssertEqual(BuddyEmoji.allCases.map(\.glyph), ["👋", "✨", "🤖", "🐱", "👀"])
@@ -64,6 +64,40 @@ final class BuddyTests: XCTestCase {
         XCTAssertEqual(BuddyPrefs(defaults: d).style, .face)
         XCTAssertEqual(BuddyPrefs(defaults: d).motion, .lively)
         XCTAssertEqual(BuddyPrefs(defaults: d).emoji, .cat)
+    }
+
+    // MARK: Usage rings
+
+    func testUsageRefreshSurvivesARelaunchAndGarbageFallsBackToTwoMinutes() {
+        let d = freshDefaults()
+        XCTAssertEqual(BuddyPrefs().usageRefreshMinutes, 2)
+        let prefs = BuddyPrefs(style: .usage, usageRefreshMinutes: 5)
+        prefs.save(to: d)
+        XCTAssertEqual(BuddyPrefs(defaults: d), prefs)
+        for bad in [0, 3, -1, 600] {
+            d.set(bad, forKey: "buddyUsageRefresh")
+            XCTAssertEqual(BuddyPrefs(defaults: d).usageRefreshMinutes, 2, "\(bad)")
+        }
+    }
+
+    func testTheRingsShowOnlyForTheUsageStyleWithAnAccount() {
+        XCTAssertFalse(model.usageRingsShown) // the face is the default
+        model.setBuddy(BuddyPrefs(style: .usage))
+        XCTAssertTrue(model.claudex.hasPeek) // the sample has an active account
+        XCTAssertTrue(model.usageRingsShown)
+        model.setNotchPosition(.bottomLeft) // the corner's 28 pt square draws them too, scaled down
+        XCTAssertTrue(model.usageRingsShown)
+        model.setNotchPosition(.top)
+        model.setEnabled(.claudex, false)
+        XCTAssertFalse(model.usageRingsShown) // claudex off: the face
+        model.setEnabled(.claudex, true)
+        model.setBuddy(BuddyPrefs(style: .pulse))
+        XCTAssertFalse(model.usageRingsShown)
+    }
+
+    func testTheUsageStyleStillGrowsTheIdleShellByTheEar() {
+        model.setBuddy(BuddyPrefs(style: .usage))
+        XCTAssertEqual(model.geometry(notch: notch).width, Geo.hardwareNotchShell(notch).width + Geo.Buddy.ear)
     }
 
     func testSettingTheSameChoiceTwiceChangesNothing() {
@@ -422,7 +456,7 @@ final class BuddyTests: XCTestCase {
     }
 
     private var everyAsset: [BuddyAsset] {
-        BuddyStyle.allCases.filter { $0 != .custom }.flatMap { style in
+        BuddyStyle.allCases.filter { $0 != .custom && $0 != .usage }.flatMap { style in
             style == .emoji ? BuddyEmoji.allCases.map { BuddyAsset(style, emoji: $0) } : [BuddyAsset(style, emoji: .wave)]
         } + [BuddyAsset.hello]
     }

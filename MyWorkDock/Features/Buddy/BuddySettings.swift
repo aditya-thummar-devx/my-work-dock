@@ -45,14 +45,17 @@ struct BuddySettings: View {
                     }
                 }
                 if prefs.style == .custom { customSection }
-                HStack {
-                    Text("Motion").font(Typo.ui(Geo.Appearance.sectionFont, .semibold)).foregroundStyle(t.faint)
-                    Spacer()
-                    SubTabs(items: BuddyMotion.allCases.map { SubTabItem($0.rawValue, $0.label) },
-                            selection: prefs.motion.rawValue) { id in change { $0.motion = BuddyMotion(rawValue: id) ?? .lively } }
-                }
-                if reduceMotion {
-                    note("Reduce Motion is on in macOS, so the buddy stays still.")
+                if prefs.style == .usage { usageSection }
+                if prefs.style != .usage { // the rings do not move
+                    HStack {
+                        Text("Motion").font(Typo.ui(Geo.Appearance.sectionFont, .semibold)).foregroundStyle(t.faint)
+                        Spacer()
+                        SubTabs(items: BuddyMotion.allCases.map { SubTabItem($0.rawValue, $0.label) },
+                                selection: prefs.motion.rawValue) { id in change { $0.motion = BuddyMotion(rawValue: id) ?? .lively } }
+                    }
+                    if reduceMotion {
+                        note("Reduce Motion is on in macOS, so the buddy stays still.")
+                    }
                 }
                 SwitchRow(label: "Hide in full-screen apps", glyph: nil, on: prefs.hideInFullScreen) { change { $0.hideInFullScreen.toggle() } }
                     .modifier(MenuCard())
@@ -118,6 +121,8 @@ struct BuddySettings: View {
                             .background(Circle().fill(t.text.opacity(0.12)).padding(-3))
                     case .emoji:
                         Text(prefs.emoji.glyph).font(.system(size: Geo.Buddy.emoji))
+                    case .usage:
+                        UsageRings(data: SampleData.peekSSO)
                     case .custom:
                         if let entry = library.entry(prefs.custom) {
                             BuddyStillView(asset: .custom(entry), tint: t.buddy, fit: CGSize(width: Geo.Buddy.stylePreviewHeight, height: Geo.Buddy.stylePreviewHeight - 8))
@@ -139,6 +144,22 @@ struct BuddySettings: View {
         .buttonStyle(.plain)
         .accessibilityLabel(style.label)
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    // MARK: Usage rings
+
+    /// How often claudex is read in the background for the rings. Only this style does it; it is the one setting that costs anything.
+    private var usageSection: some View {
+        VStack(alignment: .leading, spacing: Geo.Chrome.popoverGap) {
+            HStack {
+                Text("Refresh every").font(Typo.ui(Geo.Appearance.sectionFont, .semibold)).foregroundStyle(t.faint)
+                Spacer()
+                SubTabs(items: BuddyPrefs.usageRefreshChoices.map { SubTabItem(String($0), "\($0) min") },
+                        selection: String(prefs.usageRefreshMinutes)) { id in change { $0.usageRefreshMinutes = Int(id) ?? BuddyPrefs.defaultUsageRefresh } }
+            }
+            note("Outer ring: 5 hours. Inner ring: week. The letter is the account in use, as on hover. Reads claudex in the background "
+                 + "only while this style is on; with claudex off the face shows instead.")
+        }
     }
 
     // MARK: Custom buddies

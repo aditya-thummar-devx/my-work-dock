@@ -132,8 +132,14 @@ struct NotchContainer: View {
     /// so a custom buddy can hang out of the notch; below the shell clicks fall through to what is under it.
     @ViewBuilder private func buddy(_ g: ShellGeometry) -> some View {
         if model.buddyShown(on: screen.id) {
-            BuddyView(prefs: model.buddy, set: model.buddySet, bobbing: model.hintShown(on: screen.id), paused: !model.screenAwake,
-                      lastActive: model.lastActive)
+            Group {
+                if model.usageRingsShown {
+                    UsageRings(data: model.peek, scale: g.cornerAnchor != nil ? Geo.Buddy.Rings.cornerScale : 1)
+                } else {
+                    BuddyView(prefs: model.buddy, set: model.buddySet, bobbing: model.hintShown(on: screen.id), paused: !model.screenAwake,
+                              lastActive: model.lastActive)
+                }
+            }
                 .position(x: g.cornerAnchor != nil ? g.width / 2 : g.width - Geo.Buddy.ear / 2,
                           y: g.height / 2)
                 .transition(.identity)

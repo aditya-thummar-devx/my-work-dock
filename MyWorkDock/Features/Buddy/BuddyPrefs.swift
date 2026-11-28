@@ -3,6 +3,8 @@ import Foundation
 /// Settings › Appearance › Notch buddy (v3 change 8). The raw values are stored in UserDefaults.
 enum BuddyStyle: String, CaseIterable, Identifiable {
     case face, pulse, emoji, custom
+    /// Not an animation: the idle ear shows claudex's 5-hour and weekly rings round the account's initial (`UsageRings`).
+    case usage
 
     var id: String { rawValue }
     var label: String { rawValue.capitalized }
@@ -49,6 +51,11 @@ struct BuddyPrefs: Equatable {
     var custom: String?
     var motion = BuddyMotion.lively
     var hideInFullScreen = true
+    /// Minutes between background claudex reads while the Usage style is on. No other style reads in the background.
+    var usageRefreshMinutes = Self.defaultUsageRefresh
+
+    static let usageRefreshChoices = [1, 2, 5, 10]
+    static let defaultUsageRefresh = 2
 }
 
 extension BuddyPrefs {
@@ -59,6 +66,7 @@ extension BuddyPrefs {
         static let custom = "buddyCustom"
         static let motion = "buddyMotion"
         static let hideInFullScreen = "buddyHideInFullScreen"
+        static let usageRefresh = "buddyUsageRefresh"
     }
 
     /// What was saved; anything missing or unreadable is the designed default.
@@ -69,6 +77,8 @@ extension BuddyPrefs {
         custom = defaults.string(forKey: Key.custom)
         motion = defaults.string(forKey: Key.motion).flatMap(BuddyMotion.init(rawValue:)) ?? motion
         hideInFullScreen = defaults.object(forKey: Key.hideInFullScreen) as? Bool ?? hideInFullScreen
+        let minutes = defaults.integer(forKey: Key.usageRefresh)
+        usageRefreshMinutes = Self.usageRefreshChoices.contains(minutes) ? minutes : usageRefreshMinutes
     }
 
     func save(to defaults: UserDefaults) {
@@ -78,6 +88,7 @@ extension BuddyPrefs {
         defaults.set(custom, forKey: Key.custom) // nil removes it
         defaults.set(motion.rawValue, forKey: Key.motion)
         defaults.set(hideInFullScreen, forKey: Key.hideInFullScreen)
+        defaults.set(usageRefreshMinutes, forKey: Key.usageRefresh)
     }
 }
 

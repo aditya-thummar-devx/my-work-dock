@@ -44,7 +44,7 @@ struct BuddyAsset: Equatable {
 extension BuddyAsset {
     init(_ style: BuddyStyle, emoji: BuddyEmoji) {
         switch style {
-        case .face, .custom: self.init(file: "buddy-face", calmSpeed: 4.0 / 9) // a custom buddy has its own init, below
+        case .face, .custom, .usage: self.init(file: "buddy-face", calmSpeed: 4.0 / 9) // a custom buddy has its own init, below; Usage shows the face until claudex has a reading
         case .pulse: self.init(file: "buddy-pulse", calmSpeed: 2.0 / 4)
         case .emoji: self.init(file: "buddy-emoji-\(emoji.rawValue)", calmSpeed: 2.4 / 6)
         }

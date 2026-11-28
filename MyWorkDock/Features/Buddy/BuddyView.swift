@@ -24,7 +24,7 @@ struct BuddyView: View {
     /// What plays now. Only a custom buddy with a glance or nap file ever leaves idle.
     @State private var state = BuddyState.idle
 
-    private static let fade = Animation.easeInOut(duration: Geo.Buddy.fadeIn.duration).delay(Geo.Buddy.fadeIn.delay)
+    static let fade = Animation.easeInOut(duration: Geo.Buddy.fadeIn.duration).delay(Geo.Buddy.fadeIn.delay)
 
     /// What the state schedule depends on: when any of it changes the schedule starts over.
     private struct Schedule: Equatable {
@@ -117,6 +117,45 @@ struct BuddyView: View {
         } catch {
             lifted = false
         }
+    }
+}
+
+/// The Usage style, in place of the buddy: claudex's rings in the ear round the initial of the account in use, outer = 5 hours,
+/// inner = week. The hover's own data and colours (`RingGauge`); nothing here reads claudex, `NotchModel` keeps it fresh.
+struct UsageRings: View {
+    var data: PeekData
+    /// 1 in the notch's ear; `Geo.Buddy.Rings.cornerScale` in a corner's small square.
+    var scale: CGFloat = 1
+    @Environment(\.tokens) private var t
+    @Environment(\.entrance) private var entrance
+    @State private var arrived = false
+
+    var body: some View {
+        ZStack {
+            ring(data.bars.first { $0.label == "5H" }?.percent, edge: Geo.Buddy.Rings.outer)
+            ring(data.bars.first { $0.label == "WEEK" }?.percent, edge: Geo.Buddy.Rings.inner)
+            Text(data.initial).font(Typo.ui(Geo.Buddy.Rings.initialSize, .heavy)).foregroundStyle(t.text)
+        }
+        .scaleEffect(scale)
+        .frame(width: Geo.Buddy.ear, height: Geo.Buddy.height)
+        .opacity(arrived || !entrance ? 1 : 0) // like the buddy: after the shell has shrunk back
+        .animation(BuddyView.fade, value: arrived)
+        .accessibilityHidden(true) // decorative: the notch itself is the button
+        .onAppear { arrived = true }
+    }
+
+    /// `edge` is the ring's outer edge; no reading draws the track alone.
+    private func ring(_ percent: Int?, edge: CGFloat) -> some View {
+        let stroke = Geo.Buddy.Rings.stroke
+        let p = Double(percent ?? 0) / 100
+        return ZStack {
+            Circle().stroke(t.isDark ? Fixed.peekRingTrack : t.track, lineWidth: stroke)
+            Circle()
+                .trim(from: 0, to: p)
+                .stroke(percent.map { t.gaugeColor($0) } ?? .clear, style: StrokeStyle(lineWidth: stroke, lineCap: p > 0 ? .round : .butt))
+                .rotationEffect(.degrees(-90))
+        }
+        .frame(width: edge - stroke, height: edge - stroke)
     }
 }
 
