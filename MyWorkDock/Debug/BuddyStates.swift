@@ -15,6 +15,15 @@ enum BuddyStates {
         }
     }
 
+    /// The Usage style on the idle strip: the 5 h and week percents of the account in use.
+    private static func usageIdle(_ name: String, theme: ThemeMode = .dark, bars: (Int?, Int?) = (20, 38)) -> SnapshotRunner.State {
+        SnapshotRunner.State(name, .notch) {
+            $0.setTheme(theme)
+            $0.setBuddy(BuddyPrefs(style: .usage))
+            $0.setPeek(PeekData(name: "work", isPool: false, bars: [PeekBar(label: "5H", percent: bars.0, reset: nil), PeekBar(label: "WEEK", percent: bars.1, reset: nil)]))
+        }
+    }
+
     /// Where Appearance puts the block: the content column of the settings screen (nav 170 + divider + gap), a little below the fold.
     /// 8 pt wider on the left, so the fragment also covers the real page's tint swatches, which stick out beside the column.
     private static let settingsBlock = CGRect(x: Geo.Chrome.insetX + Geo.Settings.navWidth + 1 + Geo.Settings.contentGapLeft - 8,
@@ -57,6 +66,24 @@ enum BuddyStates {
         idle("buddy-idle-light-teal", theme: .light, tint: .teal),
         idle("buddy-pulse-light", theme: .light, BuddyPrefs(style: .pulse)),
         idle("buddy-idle-blue", tint: .blue),
+        usageIdle("buddy-usage"),
+        usageIdle("buddy-usage-hot", bars: (87, 52)),
+        usageIdle("buddy-usage-light", theme: .light, bars: (87, 52)),
+        usageIdle("buddy-usage-empty", bars: (nil, nil)),
+        .fragment("buddy-usage-corner", .gallery, rect: CGRect(x: 0, y: 0, width: 120, height: 60)) {
+            // The corner's 28 pt idle square, at the corner scale (the container draws it exactly so).
+            let data = PeekData(name: "work", isPool: false, bars: [PeekBar(label: "5H", percent: 87, reset: nil), PeekBar(label: "WEEK", percent: 52, reset: nil)])
+            return HStack(spacing: 16) {
+                ForEach([ThemeMode.dark, .light], id: \.self) { mode in
+                    RoundedRectangle(cornerRadius: Geo.Corner.idle.radius).fill(Tokens(mode: mode, tint: .lime).panel)
+                        .frame(width: Geo.Corner.idle.size, height: Geo.Corner.idle.size)
+                        .overlay { UsageRings(data: data, scale: Geo.Buddy.Rings.cornerScale).environment(\.tokens, Tokens(mode: mode, tint: .lime)) }
+                }
+            }
+            .padding(16).background(Color.gray.opacity(0.4))
+        },
+        settings("buddy-settings-usage", BuddyPrefs(style: .usage, usageRefreshMinutes: 5)),
+        settings("buddy-settings-usage-light", theme: .light, BuddyPrefs(style: .usage)),
         settings("buddy-settings-face", BuddyPrefs()),
         settings("buddy-settings-pulse", BuddyPrefs(style: .pulse)),
         settings("buddy-settings-emoji-cat", BuddyPrefs(style: .emoji, emoji: .cat)),

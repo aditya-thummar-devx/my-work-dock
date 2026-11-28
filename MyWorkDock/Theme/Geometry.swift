@@ -248,6 +248,16 @@ enum Geo {
         static let emojiTileRadius: CGFloat = 10
         static let emojiTileFont: CGFloat = 17
         static let dimmed = 0.4
+
+        /// The Usage style: two rings round the account's initial, in the 36 pt ear. Outer = 5 hours, inner = week.
+        enum Rings {
+            static let outer: CGFloat = 28
+            static let inner: CGFloat = 19
+            static let stroke: CGFloat = 3
+            static let initialSize: CGFloat = 9
+            /// In a bottom corner the idle element is 28 pt square: the whole drawing shrinks to leave 2 pt round it.
+            static let cornerScale = (Geo.Corner.idle.size - 4) / outer
+        }
     }
 
     // MARK: Corner mode (bottom-left or bottom-right anchor)

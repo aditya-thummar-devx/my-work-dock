@@ -419,6 +419,21 @@ final class ClaudexStoreTests: XCTestCase {
         XCTAssertEqual(s.unrecognisedTabs, [.usage, .pool, .health])
     }
 
+    func testTheRingsBackgroundReadIsFourReadsAndLeavesTheTabsFreshnessAlone() async {
+        let s = ClaudexStore()
+        var asked: [String] = []
+        s.findTool = { _ in "/bin/claudex" }
+        s.runner = { _, args, _ in asked.append(args.joined(separator: " ")); return ProcessResult(status: 0, out: "Usage\n", err: "") }
+        var data = 0
+        s.onData = { data += 1 }
+        await s.refreshReadings()
+        XCTAssertEqual(asked.sorted(), ["current", "pool members", "pool status", "usage"]) // no doctor, access or list
+        XCTAssertNil(s.fetchedAt)
+        XCTAssertEqual(data, 1)
+        await s.refreshReadings()
+        XCTAssertEqual(asked.count, 4) // inside the 60 s cache
+    }
+
     func testMissingClaudexMakesTheMenuUnavailableUntilARetryFindsIt() async {
         let s = ClaudexStore()
         var path: String?
