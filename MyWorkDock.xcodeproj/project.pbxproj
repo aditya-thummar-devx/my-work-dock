@@ -94,6 +94,7 @@
 		800AC481ED1160880D5C0358 /* CommandRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D40271912C991E8C2D0BA29 /* CommandRunner.swift */; };
 		819EDDC62DE2AA32A1B8BC80 /* AgentModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88F4A0E7A30812ECD4EBD702 /* AgentModels.swift */; };
 		83E664DD5E4E93119A045E1A /* AgentServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7333F1201B6CD0D48157BB0B /* AgentServer.swift */; };
+		849E2BD94D961856F82E48AC /* AnalyticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3105CA90CB54C7307202EDE8 /* AnalyticsTests.swift */; };
 		84DCD0505ECD9D502C695EFD /* CalendarLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 346CBEB1381DFE585C8DCA50 /* CalendarLayout.swift */; };
 		853C425250BA5227D79C9118 /* CalendarStates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0211C0B515A7FC9B70AD26C3 /* CalendarStates.swift */; };
 		8A8E9BB9566E873909AB62E8 /* BuddyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 174DA180C8C55A169C206321 /* BuddyView.swift */; };
@@ -101,6 +102,7 @@
 		8E0397F41B2792D54ADDCADE /* MyWorkDockApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C2C70119ECAE4541292A380 /* MyWorkDockApp.swift */; };
 		8E6F30254BAB9122F79D0BD5 /* TextArea.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB340316832145AEAB961B07 /* TextArea.swift */; };
 		8F3B7440D3A1A5FF2841147F /* SessionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02AB700C2D8E41E2F8F837D2 /* SessionsView.swift */; };
+		8FC8910C2367D608B0C35332 /* AppAnalytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5634A2302D1128E826ABAF1 /* AppAnalytics.swift */; };
 		904F65D61A82CECB75A40AB6 /* Fragments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82755D82FE8EEBBFD0E04732 /* Fragments.swift */; };
 		9810CC69ECE764ECEB142B4C /* SnapshotRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A693D8C92368EF5E14F71820 /* SnapshotRunner.swift */; };
 		995C308BFB915C524789D6E2 /* ShortcutModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B7F6C1F6A98435D48E73C7 /* ShortcutModels.swift */; };
@@ -138,6 +140,7 @@
 		CACBF7000B88CCEEDB0AA106 /* ClaudexTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EBBF6E673A2BD551CD61669 /* ClaudexTests.swift */; };
 		CBE2E86CE7DB4A15028A8A20 /* BuddyAsset.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAFD09552E89F5D6B8F55B9E /* BuddyAsset.swift */; };
 		CC71DF201C5F10CA99FB1289 /* CalendarSheetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EE8FE06581EDC80F57F162E /* CalendarSheetTests.swift */; };
+		CEC253CD6BB3D0B0008605CF /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = C2B40CD83D1868B39C77AD2C /* FirebaseAnalytics */; };
 		CEF99DD3DC0A5594E4C925FB /* mwd-mcp in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = C19837829503523092435848 /* mwd-mcp */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D083D8B99E3153A33254AF8A /* SnippetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00B0E5E86280388074A6A3BB /* SnippetStore.swift */; };
 		D38678BF67525EC618947C29 /* Popovers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00D39C277D03218395804AAA /* Popovers.swift */; };
@@ -247,6 +250,7 @@
 		2DAEEB0F70FC3DF502D62B82 /* AgentCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentCore.swift; sourceTree = "<group>"; };
 		2FB94351C3A7770A376EF1F0 /* CalendarPeekState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarPeekState.swift; sourceTree = "<group>"; };
 		308A58D40F4981EFC551C093 /* GoogleAuthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleAuthTests.swift; sourceTree = "<group>"; };
+		3105CA90CB54C7307202EDE8 /* AnalyticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsTests.swift; sourceTree = "<group>"; };
 		346CBEB1381DFE585C8DCA50 /* CalendarLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarLayout.swift; sourceTree = "<group>"; };
 		36391DD6D35CF8F34256307F /* GoogleCalendarClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleCalendarClient.swift; sourceTree = "<group>"; };
 		3989FF74C1B011A4AA8F1C29 /* ClaudeAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeAdapter.swift; sourceTree = "<group>"; };
@@ -359,6 +363,7 @@
 		DEBD5E069AA24E98235E5E59 /* LiveActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityView.swift; sourceTree = "<group>"; };
 		E21DC54C1942057726802E96 /* buddy-emoji-eyes.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "buddy-emoji-eyes.json"; sourceTree = "<group>"; };
 		E485E4CAC9A2E2AD2A8B1621 /* buddy-face.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "buddy-face.json"; sourceTree = "<group>"; };
+		E5634A2302D1128E826ABAF1 /* AppAnalytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppAnalytics.swift; sourceTree = "<group>"; };
 		E890ADB6A74FD3A070F80446 /* buddy-emoji-sparkle.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "buddy-emoji-sparkle.json"; sourceTree = "<group>"; };
 		E992BC6DD5542E4FAA27F278 /* NotchWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchWindowController.swift; sourceTree = "<group>"; };
 		EB340316832145AEAB961B07 /* TextArea.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextArea.swift; sourceTree = "<group>"; };
@@ -382,6 +387,7 @@
 			files = (
 				A613B40EF3F682498CD0D1D1 /* Sparkle in Frameworks */,
 				CA6708813B8BD2F5DC928E93 /* Lottie in Frameworks */,
+				CEC253CD6BB3D0B0008605CF /* FirebaseAnalytics in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -667,6 +673,7 @@
 		D36A3F629EBF664A9BECEC3A /* Infra */ = {
 			isa = PBXGroup;
 			children = (
+				E5634A2302D1128E826ABAF1 /* AppAnalytics.swift */,
 				78012F057D34801197C577EA /* Authenticator.swift */,
 				54F6CBC4F1DC8445B5FC8EEE /* Confirmer.swift */,
 				764A39EA4A29DEA4E06B5FCF /* Persistence.swift */,
@@ -748,6 +755,7 @@
 			children = (
 				FE62518138E36EBA18F5142B /* AgentServerTests.swift */,
 				C1F876BC563567DB3D42208A /* AgentTests.swift */,
+				3105CA90CB54C7307202EDE8 /* AnalyticsTests.swift */,
 				6861B42C459C87EFD57D08E0 /* BuddyFileCheckTests.swift */,
 				CFE22105CC90815297A7A0B3 /* BuddyTests.swift */,
 				95A6A48627271C03C1B1C9EA /* CalendarAutoPeekTests.swift */,
@@ -804,6 +812,7 @@
 			buildConfigurationList = 2A4B50AB9175810A27B44709 /* Build configuration list for PBXNativeTarget "MyWorkDock" */;
 			buildPhases = (
 				433DFC3CD40AC9C3D54278C5 /* Sources */,
+				4146C6452A123CA3CAC1AE6C /* Copy GoogleService-Info.plist if present */,
 				1AD0CA2C15C4B0DC33CFA3FE /* Resources */,
 				3CDB20DBA280615DE5C5AE19 /* Frameworks */,
 				7D81079E020151EF616346B3 /* Embed Dependencies */,
@@ -818,6 +827,7 @@
 			packageProductDependencies = (
 				89D7177EFC7ED0F6A7C41243 /* Sparkle */,
 				C59C351B32DA140A15D6D8D4 /* Lottie */,
+				C2B40CD83D1868B39C77AD2C /* FirebaseAnalytics */,
 			);
 			productName = MyWorkDock;
 			productReference = A2811D63DAF1BDB46FBF9172 /* MyWorkDock.app */;
@@ -908,6 +918,7 @@
 			mainGroup = 7148975520BC782B2D30DF4E;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				B3007124B14025F0F33B17B1 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				255CACE11D604B17CC7CDC43 /* XCRemoteSwiftPackageReference "lottie-ios" */,
 				538115B9F991FC68DCF248DA /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
@@ -946,6 +957,28 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		4146C6452A123CA3CAC1AE6C /* Copy GoogleService-Info.plist if present */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy GoogleService-Info.plist if present";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "PLIST=\"$SRCROOT/MyWorkDock/Resources/GoogleService-Info.plist\"\nDEST=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\"\nif [ -f \"$PLIST\" ]; then\n  mkdir -p \"$(dirname \"$DEST\")\"\n  cp \"$PLIST\" \"$DEST\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		24E03FC1E92B8FC34E96FB24 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -967,6 +1000,7 @@
 				83E664DD5E4E93119A045E1A /* AgentServer.swift in Sources */,
 				1837202DB8C8C7B10DD0D64C /* AgentStore.swift in Sources */,
 				9F48C34A576AFE28564F6F7C /* AgentsView.swift in Sources */,
+				8FC8910C2367D608B0C35332 /* AppAnalytics.swift in Sources */,
 				4B585D12ECB5DD92986FD4A2 /* AppDelegate.swift in Sources */,
 				2AE26EA033B68ABCBEB56E4B /* AppearanceObserver.swift in Sources */,
 				3DAF2E41A8F028FBEF87A3F5 /* Authenticator.swift in Sources */,
@@ -1082,6 +1116,7 @@
 			files = (
 				DF2339C9A06D85CEE2EE0DD2 /* AgentServerTests.swift in Sources */,
 				50EC0063A2A4E73E2AE28FFA /* AgentTests.swift in Sources */,
+				849E2BD94D961856F82E48AC /* AnalyticsTests.swift in Sources */,
 				5461DC10834E3EFCC3AC8CFA /* BuddyFileCheckTests.swift in Sources */,
 				B540DE8CCED47B9E84471B71 /* BuddyTests.swift in Sources */,
 				FE2B89CD0D1E97021637E50B /* CalendarAutoPeekTests.swift in Sources */,
@@ -1178,6 +1213,10 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.adityabuilds.myworkdock;
 				PRODUCT_NAME = MyWorkDock;
 				SDKROOT = macosx;
@@ -1268,6 +1307,10 @@
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.adityabuilds.myworkdock;
 				PRODUCT_NAME = MyWorkDock;
@@ -1491,6 +1534,14 @@
 				minimumVersion = 2.10.0;
 			};
 		};
+		B3007124B14025F0F33B17B1 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 11.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -1498,6 +1549,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 538115B9F991FC68DCF248DA /* XCRemoteSwiftPackageReference "Sparkle" */;
 			productName = Sparkle;
+		};
+		C2B40CD83D1868B39C77AD2C /* FirebaseAnalytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B3007124B14025F0F33B17B1 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalytics;
 		};
 		C59C351B32DA140A15D6D8D4 /* Lottie */ = {
 			isa = XCSwiftPackageProductDependency;

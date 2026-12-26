@@ -1,0 +1,10 @@
+// Copy this file to Firebase.xcconfig (gitignored) and fill in the values from your Firebase project's
+// GoogleService-Info.plist (or drop GoogleService-Info.plist directly into MyWorkDock/Resources/ and run xcodegen generate).
+// Without either, the app builds and runs normally with analytics disabled.
+FIREBASE_APP_ID = 1:1234567890:ios:abcdef1234567890
+FIREBASE_GCM_SENDER_ID = 1234567890
+FIREBASE_API_KEY = AIzaSy-replace-me
+FIREBASE_PROJECT_ID = my-firebase-project
+FIREBASE_STORAGE_BUCKET = my-firebase-project.firebasestorage.app
+FIREBASE_CLIENT_ID = 1234567890-abcdefghijklmnop.apps.googleusercontent.com
+FIREBASE_DATABASE_URL =

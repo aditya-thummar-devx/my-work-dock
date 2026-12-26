@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let code = MainActor.assumeIsolated({ SnapshotRunner.runIfRequested() }) { exit(code) }
         #endif
 
+        MainActor.assumeIsolated { AppAnalytics.configure() }
         let model = NotchModel()
         #if DEBUG
         MainActor.assumeIsolated { SnapshotRunner.applyStartState(to: model) }

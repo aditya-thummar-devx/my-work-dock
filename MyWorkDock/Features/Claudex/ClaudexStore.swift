@@ -97,6 +97,9 @@ final class ClaudexStore {
     @ObservationIgnored private var cache: [String: (raw: String, at: Date)] = [:]
     /// Called after every refresh; the peek reads its data from here.
     @ObservationIgnored var onData: (() -> Void)?
+    /// Called when the user switches Claudex sub-tabs.
+    @ObservationIgnored var onTabChange: ((ClaudexTab) -> Void)?
+    @ObservationIgnored var analytics: AppAnalytics = .noop
 
     static let readTimeout: TimeInterval = 10
     static let writeTimeout: TimeInterval = 30
@@ -319,10 +322,12 @@ final class ClaudexStore {
     // MARK: Navigation
 
     func select(_ t: ClaudexTab) {
+        let changed = t != tab
         tab = t
         sortOpen = false
         detailName = nil
         detailLoading = false
+        if changed { onTabChange?(t) }
     }
 
     func toggleExpanded(_ id: String) {
@@ -371,13 +376,15 @@ final class ClaudexStore {
     private func display(_ args: [String]) -> String { (["claudex"] + args).joined(separator: " ") }
 
     /// `member` names the pool member whose card shows a spinner until the write and the refresh after it finish.
-    private func ask(_ title: String, _ args: [String], note: String, ok: String, danger: Bool = false, member: String? = nil) {
+    private func ask(_ title: String, _ args: [String], note: String, ok: String, danger: Bool = false, member: String? = nil,
+                     command analyticsCommand: String, source: String) {
         let command = display(args)
         confirmer.ask(ConfirmRequest(title: title, command: command, note: note, confirmTitle: ok, danger: danger) { [weak self] in
             guard let self else { return }
             busyMember = member
             defer { busyMember = nil }
             let r = await claudex(args, timeout: Self.writeTimeout)
+            analytics.claudexCommandUsed(command: analyticsCommand, source: source, success: r.ok)
             cache.removeAll() // everything cached describes the pre-change world
             out += [PlayLine(text: "$ \(command)", kind: .cmd)]
             if r.ok {
@@ -392,31 +399,37 @@ final class ClaudexStore {
         })
     }
 
-    func switchAccount(_ name: String) {
+    func switchAccount(_ name: String, source: String = "usage") {
         guard accountNames.contains(name) else { return }
-        ask("Switch this Mac to \(name)?", ["switch", name, "--force"], note: "Sessions started after this use it.", ok: "Switch")
+        ask("Switch this Mac to \(name)?", ["switch", name, "--force"], note: "Sessions started after this use it.", ok: "Switch",
+            command: "switch", source: source)
     }
 
-    func removeAccount(_ name: String) {
+    func removeAccount(_ name: String, source: String = "usage") {
         guard accountNames.contains(name) else { return }
-        ask("Remove \(name)?", ["remove", name, "--force"], note: "Permanently deletes the saved token. Cannot be undone.", ok: "Remove", danger: true)
+        ask("Remove \(name)?", ["remove", name, "--force"], note: "Permanently deletes the saved token. Cannot be undone.", ok: "Remove",
+            danger: true, command: "remove", source: source)
     }
 
     func useMember(_ name: String) {
         guard members.data?.contains(where: { $0.name == name }) == true else { return }
         if name == me?.pool {
-            ask("Switch back to your own account?", ["pool", "use", name], note: "Usage counts against your own limit again.", ok: "Switch", member: name)
+            ask("Switch back to your own account?", ["pool", "use", name], note: "Usage counts against your own limit again.", ok: "Switch",
+                member: name, command: "pool_use_mine", source: "pool")
         } else {
-            ask("Use \(name)’s account?", ["pool", "use", name], note: "Your usage counts against their limit.", ok: "Switch", member: name)
+            ask("Use \(name)’s account?", ["pool", "use", name], note: "Your usage counts against their limit.", ok: "Switch",
+                member: name, command: "pool_use", source: "pool")
         }
     }
 
     func switchToMine() {
         guard let args = mineCommand else { return }
         if args[0] == "switch" {
-            ask("Switch back to your own account?", args, note: "Sessions started after this use it.", ok: "Switch")
+            ask("Switch back to your own account?", args, note: "Sessions started after this use it.", ok: "Switch",
+                command: "switch_mine", source: "toolbar")
         } else {
-            ask("Switch back to your own account?", args, note: "Usage counts against your own limit again.", ok: "Switch")
+            ask("Switch back to your own account?", args, note: "Usage counts against your own limit again.", ok: "Switch",
+                command: "pool_use_mine", source: "toolbar")
         }
     }
 
@@ -426,9 +439,11 @@ final class ClaudexStore {
             return
         }
         if person.allowed {
-            ask("Deny \(name)?", ["access", "deny", name], note: "If they are using your token right now, this cuts them off immediately.", ok: "Deny", danger: true, member: name)
+            ask("Deny \(name)?", ["access", "deny", name], note: "If they are using your token right now, this cuts them off immediately.",
+                ok: "Deny", danger: true, member: name, command: "access_deny", source: "pool")
         } else {
-            ask("Allow \(name)?", ["access", "allow", name], note: "They can borrow your account through the pool again.", ok: "Allow", member: name)
+            ask("Allow \(name)?", ["access", "allow", name], note: "They can borrow your account through the pool again.",
+                ok: "Allow", member: name, command: "access_allow", source: "pool")
         }
     }
 
@@ -449,8 +464,10 @@ final class ClaudexStore {
                 allPermBusy = false
                 busyMembers = []
             }
+            var allSucceeded = true
             for args in commands {
                 let r = await claudex(args, timeout: Self.writeTimeout)
+                if !r.ok { allSucceeded = false }
                 cache.removeAll()
                 let cmd = display(args)
                 out += [PlayLine(text: "$ \(cmd)", kind: .cmd)]
@@ -461,6 +478,7 @@ final class ClaudexStore {
                     out += [PlayLine(text: "⚠ \(why)", kind: .warn)]
                 }
             }
+            analytics.claudexCommandUsed(command: "access_allow_all", source: "toolbar", success: allSucceeded)
             message = "Allow all: \(count) member(s) updated"
             await refresh(fresh: true)
         })
@@ -483,8 +501,10 @@ final class ClaudexStore {
                 allPermBusy = false
                 busyMembers = []
             }
+            var allSucceeded = true
             for args in commands {
                 let r = await claudex(args, timeout: Self.writeTimeout)
+                if !r.ok { allSucceeded = false }
                 cache.removeAll()
                 let cmd = display(args)
                 out += [PlayLine(text: "$ \(cmd)", kind: .cmd)]
@@ -495,26 +515,31 @@ final class ClaudexStore {
                     out += [PlayLine(text: "⚠ \(why)", kind: .warn)]
                 }
             }
+            analytics.claudexCommandUsed(command: "access_deny_all", source: "toolbar", success: allSucceeded)
             message = "Deny all: \(count) member(s) updated"
             await refresh(fresh: true)
         })
     }
 
-    func togglePool(on: Bool? = nil) {
+    func togglePool(on: Bool? = nil, source: String = "toolbar") {
         let start = on ?? !(consuming ?? false)
         if start {
-            ask("Start the pool?", ["pool", "start"], note: "Requests fail over across pool accounts.", ok: "Start")
+            ask("Start the pool?", ["pool", "start"], note: "Requests fail over across pool accounts.", ok: "Start",
+                command: "pool_start", source: source)
         } else {
-            ask("Stop the pool?", ["pool", "stop"], note: "You go back to your own account only.", ok: "Stop")
+            ask("Stop the pool?", ["pool", "stop"], note: "You go back to your own account only.", ok: "Stop",
+                command: "pool_stop", source: source)
         }
     }
 
-    func toggleAutoswitch(on: Bool? = nil) {
+    func toggleAutoswitch(on: Bool? = nil, source: String = "toolbar") {
         let enable = on ?? !(autoswitchOn ?? false)
         if enable {
-            ask("Enable autoswitch?", ["autoswitch", "on"], note: "claudex switches account when usage gets high.", ok: "Enable")
+            ask("Enable autoswitch?", ["autoswitch", "on"], note: "claudex switches account when usage gets high.", ok: "Enable",
+                command: "autoswitch_on", source: source)
         } else {
-            ask("Disable autoswitch?", ["autoswitch", "off"], note: "You stay on the current account at the limit.", ok: "Disable")
+            ask("Disable autoswitch?", ["autoswitch", "off"], note: "You stay on the current account at the limit.", ok: "Disable",
+                command: "autoswitch_off", source: source)
         }
     }
 
@@ -523,6 +548,8 @@ final class ClaudexStore {
     private func play(_ alias: String, _ args: [String]) {
         Task {
             let c = await capture(args, fresh: false)
+            analytics.claudexCommandUsed(command: alias.replacingOccurrences(of: " ", with: "_"), source: "playground",
+                                           success: c.error == nil)
             var lines = [PlayLine(text: "$ claudex \(alias)", kind: .cmd)]
             let text = c.error != nil && c.raw.isEmpty ? "⚠ \(c.error ?? "")" : c.raw
             for l in ClaudexParsers.lines(text).map({ $0.replacing(/\s+$/, with: "") }) where !l.isEmpty {
@@ -541,19 +568,19 @@ final class ClaudexStore {
             PlayCommand(id: "whoami", title: "Current account", desc: "Show the currently active account (alias: whoami).", run: { [self] in play("whoami", ["current"]) }),
             PlayCommand(id: "doctor", title: "Doctor", desc: "Health-check your claudex setup: what’s on, wired, or failing.", run: { [self] in play("doctor", ["doctor"]) }),
             PlayCommand(id: "switch", title: "Switch → name", desc: "Log this Mac into a saved account. Sessions started after this use it.",
-                        chips: names.map { n in .init(label: n) { [self] in switchAccount(n) } }),
+                        chips: names.map { n in .init(label: n) { [self] in switchAccount(n, source: "playground") } }),
             PlayCommand(id: "remove", title: "Remove → name", desc: "Permanently delete a saved profile’s token. Cannot be undone.",
-                        chips: names.map { n in .init(label: n, danger: true) { [self] in removeAccount(n) } }),
+                        chips: names.map { n in .init(label: n, danger: true) { [self] in removeAccount(n, source: "playground") } }),
             PlayCommand(id: "pool", title: "Pool", desc: "Pool accounts behind one auto-failover proxy.",
                         chips: [.init(label: "status") { [self] in play("pool status", ["pool", "status"]) },
-                                .init(label: "start") { [self] in togglePool(on: true) },
-                                .init(label: "stop") { [self] in togglePool(on: false) }]),
+                                .init(label: "start") { [self] in togglePool(on: true, source: "playground") },
+                                .init(label: "stop") { [self] in togglePool(on: false, source: "playground") }]),
             PlayCommand(id: "access", title: "Access", desc: "Who may borrow your account through the pool.",
                         chips: [.init(label: "list") { [self] in play("access list", ["access"]) }]),
             PlayCommand(id: "autoswitch", title: "Autoswitch", desc: "Auto-switch accounts when usage gets high.",
                         chips: [.init(label: "status") { [self] in play("autoswitch status", ["autoswitch", "status"]) },
-                                .init(label: "on") { [self] in toggleAutoswitch(on: true) },
-                                .init(label: "off") { [self] in toggleAutoswitch(on: false) }]),
+                                .init(label: "on") { [self] in toggleAutoswitch(on: true, source: "playground") },
+                                .init(label: "off") { [self] in toggleAutoswitch(on: false, source: "playground") }]),
         ]
     }
 
