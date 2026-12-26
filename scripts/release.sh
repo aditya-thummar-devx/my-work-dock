@@ -30,6 +30,11 @@ for key in GoogleClientID GoogleClientSecret; do
     { echo "$key is empty in the built app: add Config/GoogleOAuth.xcconfig (see README) or the GOOGLE_OAUTH_* Actions secrets. Nothing published." >&2; exit 1; }
 done
 
+# Firebase Analytics config is bundled as GoogleService-Info.plist (or FirebaseAppID in Info.plist). Empty values still build, but disable analytics.
+[ -f build/Build/Products/Release/MyWorkDock.app/Contents/Resources/GoogleService-Info.plist ] ||
+  [ -n "$(/usr/libexec/PlistBuddy -c "Print :FirebaseAppID" build/Build/Products/Release/MyWorkDock.app/Contents/Info.plist 2>/dev/null)" ] ||
+  { echo "Firebase config is missing in the built app: add MyWorkDock/Resources/GoogleService-Info.plist, Config/Firebase.xcconfig, or the GOOGLE_SERVICE_INFO_PLIST_BASE64 Actions secret. Nothing published." >&2; exit 1; }
+
 UPDATES=build/updates
 rm -rf "$UPDATES" && mkdir -p "$UPDATES"
 cp "$DMG" "$UPDATES/"
