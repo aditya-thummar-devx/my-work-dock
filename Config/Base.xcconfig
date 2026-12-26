@@ -4,4 +4,15 @@
 GOOGLE_CLIENT_ID =
 GOOGLE_CLIENT_SECRET =
 
+// Firebase Google Analytics config comes from the gitignored Firebase.xcconfig next to this file (see
+// Firebase.example.xcconfig) or from a bundled GoogleService-Info.plist.
+FIREBASE_APP_ID =
+FIREBASE_GCM_SENDER_ID =
+FIREBASE_API_KEY =
+FIREBASE_PROJECT_ID =
+FIREBASE_STORAGE_BUCKET =
+FIREBASE_CLIENT_ID =
+FIREBASE_DATABASE_URL =
+
 #include? "GoogleOAuth.xcconfig"
+#include? "Firebase.xcconfig"

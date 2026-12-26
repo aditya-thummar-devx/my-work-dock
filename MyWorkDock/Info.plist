@@ -18,6 +18,20 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>FirebaseAPIKey</key>
+	<string>$(FIREBASE_API_KEY)</string>
+	<key>FirebaseAppID</key>
+	<string>$(FIREBASE_APP_ID)</string>
+	<key>FirebaseClientID</key>
+	<string>$(FIREBASE_CLIENT_ID)</string>
+	<key>FirebaseDatabaseURL</key>
+	<string>$(FIREBASE_DATABASE_URL)</string>
+	<key>FirebaseGCMSenderID</key>
+	<string>$(FIREBASE_GCM_SENDER_ID)</string>
+	<key>FirebaseProjectID</key>
+	<string>$(FIREBASE_PROJECT_ID)</string>
+	<key>FirebaseStorageBucket</key>
+	<string>$(FIREBASE_STORAGE_BUCKET)</string>
 	<key>GoogleClientID</key>
 	<string>$(GOOGLE_CLIENT_ID)</string>
 	<key>GoogleClientSecret</key>

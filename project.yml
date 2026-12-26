@@ -26,6 +26,9 @@ packages:
   Lottie:
     url: https://github.com/airbnb/lottie-ios
     from: 4.6.1
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: 11.0.0
 
 targets:
   MyWorkDock:
@@ -33,10 +36,24 @@ targets:
     platform: macOS
     sources:
       - path: MyWorkDock
+        excludes:
+          - "Resources/GoogleService-Info.plist"
       - path: Shared
+    postCompileScripts:
+      - name: Copy GoogleService-Info.plist if present
+        basedOnDependencyAnalysis: false
+        script: |
+          PLIST="$SRCROOT/MyWorkDock/Resources/GoogleService-Info.plist"
+          DEST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist"
+          if [ -f "$PLIST" ]; then
+            mkdir -p "$(dirname "$DEST")"
+            cp "$PLIST" "$DEST"
+          fi
     dependencies:
       - package: Sparkle
       - package: Lottie
+      - package: Firebase
+        product: FirebaseAnalytics
       # The agent hook ships inside the app (Contents/MacOS/mwd-hook); see Features/Agents.
       - target: mwd-hook
         embed: true
@@ -66,6 +83,14 @@ targets:
         # My Calendar's Google OAuth client, filled from Config/GoogleOAuth.xcconfig at build time; empty = "sign-in not configured".
         GoogleClientID: $(GOOGLE_CLIENT_ID)
         GoogleClientSecret: $(GOOGLE_CLIENT_SECRET)
+        # Firebase Analytics config, filled from Config/Firebase.xcconfig at build time (or bundle GoogleService-Info.plist).
+        FirebaseAppID: $(FIREBASE_APP_ID)
+        FirebaseGCMSenderID: $(FIREBASE_GCM_SENDER_ID)
+        FirebaseAPIKey: $(FIREBASE_API_KEY)
+        FirebaseProjectID: $(FIREBASE_PROJECT_ID)
+        FirebaseStorageBucket: $(FIREBASE_STORAGE_BUCKET)
+        FirebaseClientID: $(FIREBASE_CLIENT_ID)
+        FirebaseDatabaseURL: $(FIREBASE_DATABASE_URL)
     settings:
       base:
         PRODUCT_NAME: MyWorkDock
@@ -84,6 +109,9 @@ targets:
         # Ad-hoc signing for local dev.
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual
+        OTHER_LDFLAGS:
+          - "$(inherited)"
+          - "-ObjC"
       configs:
         Debug:
           # A local build is easy to tell apart from the release: its own name, and the icon with a black DEV strip

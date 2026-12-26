@@ -81,6 +81,7 @@ final class CalendarStore {
     @ObservationIgnored var cal: Calendar
     @ObservationIgnored var now: () -> Date
     @ObservationIgnored private let client: GoogleCalendarClient?
+    @ObservationIgnored var onModeChange: ((CalendarMode) -> Void)?
     @ObservationIgnored private let defaults: UserDefaults?
     /// `calendar|from|to` of the fetches running now.
     @ObservationIgnored private var inFlight: Set<String> = []
@@ -336,10 +337,12 @@ final class CalendarStore {
     }
 
     func setMode(_ new: CalendarMode) {
+        let changed = new != mode
         mode = new
         focus = nil
         defaults?.set(new.rawValue, forKey: "calendarView")
         reload()
+        if changed { onModeChange?(new) }
     }
 
     /// An event clicked in the peek: the view moves to `day`, the hour grid scrolls to where the event starts (or to midnight when

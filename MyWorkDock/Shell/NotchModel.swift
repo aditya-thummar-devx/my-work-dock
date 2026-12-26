@@ -266,8 +266,10 @@ final class NotchModel {
 
     /// `sample: true` keeps every store in memory with the designs' sample data (snapshots, tests).
     @ObservationIgnored private let defaults: UserDefaults?
+    @ObservationIgnored let analytics: AppAnalytics
 
-    init(sample: Bool = false, customBuddies: CustomBuddyStore? = nil) {
+    init(sample: Bool = false, customBuddies: CustomBuddyStore? = nil, analytics: AppAnalytics? = nil) {
+        self.analytics = analytics ?? (sample ? .noop : .live)
         defaults = sample ? nil : .standard
         appearance = sample ? AppearanceObserver(isDark: true) : .live()
         if let defaults {
@@ -317,7 +319,14 @@ final class NotchModel {
         self.customBuddies = customBuddies ?? (sample ? .sample() : .live())
         if !sample { peek = claudex.peekData } // snapshots keep the prototype's POOL sample
         peekExtents = PeekMetrics.measure(peek)
+        claudex.analytics = self.analytics
         claudex.onData = { [weak self] in self?.refreshPeek() }
+        claudex.onTabChange = { [weak self] tab in
+            self?.trackSubtabFocused(tab: .claudex, subtab: tab.rawValue)
+        }
+        calendar.onModeChange = { [weak self] mode in
+            self?.trackSubtabFocused(tab: .calendar, subtab: mode.rawValue)
+        }
         clipboard.onCopied = { [weak self] in self?.closePanel() }
         commands.onCopied = { [weak self] in self?.closePanel() }
         prompts.onCopied = { [weak self] in self?.closePanel() }
@@ -546,6 +555,18 @@ final class NotchModel {
             clearLeaveTimer()
             if !hover, isPeekEnabled(.claudex), isEnabled(.claudex) { Task { await claudex.refresh() } } // reads are cached for 60 s
             if !hover {
+                if !open {
+                    let peekKind: String = if calendarPeekState != nil {
+                        "calendar_meeting"
+                    } else {
+                        switch peekContent {
+                        case .claudex: "claudex"
+                        case .info: "info"
+                        case .hint: "hint"
+                        }
+                    }
+                    analytics.notchHovered(peekContent: peekKind, position: notchPosition.rawValue)
+                }
                 loadPeekEvents()
                 endBuddyHint()
                 lastActive = Date()
@@ -601,6 +622,11 @@ final class NotchModel {
 
     /// Prototype `mainTabs.pick`: leaving a tab drops any open inline edit.
     func setMainTab(_ tab: MainTab) {
+        setMainTab(tab, wasInSettings: settings, track: true)
+    }
+
+    private func setMainTab(_ tab: MainTab, wasInSettings: Bool, track: Bool) {
+        let changedTab = tab != mainTab || wasInSettings
         mainTab = tab
         settings = false // the settings screen takes the content area, so picking a menu leaves it
         claudex.closeDetail()
@@ -610,6 +636,9 @@ final class NotchModel {
         commands.cancelEdit()
         prompts.cancelEdit()
         links.cancelEdit()
+        if track, open, changedTab {
+            trackTabFocused(tab)
+        }
     }
 
     /// Tab key: next enabled main menu, wrapping. No-op with fewer than two.
@@ -639,12 +668,17 @@ final class NotchModel {
     /// Agents › Show on board.
     func showOnBoard(_ transcriptID: String) {
         guard isEnabled(.claude), enabledClaudeTabs.contains(.sessions) else { return }
+        if mainTab != .claude { claudeTab = .sessions }
         setMainTab(.claude)
-        claudeTab = .sessions
+        setClaudeTab(.sessions)
         sessions.focus(transcriptID)
     }
 
-    func setClaudeTab(_ tab: ClaudeTab) { claudeTab = tab }
+    func setClaudeTab(_ tab: ClaudeTab) {
+        let changed = tab != claudeTab
+        claudeTab = tab
+        if changed { trackSubtabFocused(tab: .claude, subtab: tab.rawValue) }
+    }
 
     /// A request that was not waiting a moment ago, while Claude is on screen on another tab: Agents is where it is answered.
     private func showNewRequests() {
@@ -682,12 +716,20 @@ final class NotchModel {
     }
 
     func setEmulatorTab(_ tab: EmulatorTab) {
+        let changed = tab != emulatorTab
         emulatorTab = tab
         emulator.targetMenuOpen = false
+        if changed { trackSubtabFocused(tab: .emulator, subtab: tab.rawValue) }
     }
 
     /// Prototype `sub.pick`: a sub-tab switch resets edits, drafts, undo, "Copied", the search and open menus.
     func setNotesTab(_ tab: NotesTab) {
+        let changed = tab != notesTab
+        selectNotesTabQuietly(tab)
+        if changed { trackSubtabFocused(tab: .notes, subtab: tab.rawValue) }
+    }
+
+    private func selectNotesTabQuietly(_ tab: NotesTab) {
         notesTab = tab
         commands.reset()
         prompts.reset()
@@ -816,11 +858,20 @@ final class NotchModel {
     }
 
     func openPanel() {
+        let wasOpen = open
         if isEnabled(.localIP) { localIP.refresh() }
         endBuddyHint()
         lastActive = Date()
         open = true
         changed()
+        if !wasOpen {
+            let tab = enabledTabs.isEmpty ? nil : mainTab
+            let subtab = (settings || tab == nil) ? nil : tab.flatMap(activeSubtab(for:))
+            analytics.panelOpened(tab: tab?.rawValue, subtab: subtab, inSettings: settings, position: notchPosition.rawValue)
+            if !settings, let tab {
+                trackTabFocused(tab)
+            }
+        }
     }
 
     /// Whether any modal sheet, confirmation popup, or dropdown menu is currently visible over the panel.
@@ -942,9 +993,20 @@ final class NotchModel {
     /// a Notes sub-tab that is switched off leaves Notes on the tab it was on.
     func show(_ tab: MainTab, notes sub: NotesTab? = nil) {
         guard isEnabled(tab.feature) else { return }
+        let wasSettings = settings
         settings = false
-        if mainTab != tab { setMainTab(tab) }
-        if let sub, notesTab != sub, enabledNotesTabs.contains(sub) { setNotesTab(sub) } // guarded: setNotesTab drops drafts and search
+        if open, mainTab == tab, wasSettings {
+            if let sub, notesTab != sub, enabledNotesTabs.contains(sub) { selectNotesTabQuietly(sub) }
+            trackTabFocused(tab)
+            changed()
+            return
+        }
+        if mainTab != tab {
+            if let sub, notesTab != sub, enabledNotesTabs.contains(sub) { selectNotesTabQuietly(sub) }
+            setMainTab(tab, wasInSettings: wasSettings, track: true)
+        } else if let sub, notesTab != sub, enabledNotesTabs.contains(sub) {
+            setNotesTab(sub)
+        }
         if open { changed() } else { openPanel() }
     }
 
@@ -1080,7 +1142,7 @@ final class NotchModel {
         defaults?.set(disabled.map(\.rawValue).sorted(), forKey: "disabledFeatures")
         if !enabledTabs.contains(mainTab), let first = enabledTabs.first {
             let inSettings = settings // switched off from the settings screen: stay there
-            setMainTab(first)
+            setMainTab(first, wasInSettings: false, track: !inSettings)
             settings = inSettings
         }
         applyServices(only: feature)
@@ -1277,6 +1339,32 @@ final class NotchModel {
     func toggleSettings() {
         settings.toggle()
         changed()
+        if open, !settings, !enabledTabs.isEmpty {
+            trackTabFocused(mainTab)
+        }
+    }
+
+    private func activeSubtab(for tab: MainTab) -> String? {
+        switch tab {
+        case .clipboard: return nil
+        case .calendar: return calendar.mode.rawValue
+        case .notes: return notesTab.rawValue
+        case .claude: return claudeTab.rawValue
+        case .claudex: return claudex.visibleTabs.isEmpty ? nil : claudex.activeTab.rawValue
+        case .emulator: return emulatorTab.rawValue
+        }
+    }
+
+    private func trackTabFocused(_ tab: MainTab) {
+        analytics.tabFocused(tab: tab.rawValue)
+        if let subtab = activeSubtab(for: tab) {
+            analytics.subtabFocused(tab: tab.rawValue, subtab: subtab)
+        }
+    }
+
+    private func trackSubtabFocused(tab: MainTab, subtab: String) {
+        guard open, !settings, mainTab == tab else { return }
+        analytics.subtabFocused(tab: tab.rawValue, subtab: subtab)
     }
 
     /// Settings › Appearance: moves the shell to a corner or back to the top notch. Survives a relaunch.
