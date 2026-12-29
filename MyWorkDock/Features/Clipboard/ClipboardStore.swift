@@ -70,6 +70,8 @@ final class ClipboardStore {
     @ObservationIgnored var copyToClipboard: (String) -> Void = Clipboard.copy
     /// Called after an item is copied; the shell closes the panel.
     @ObservationIgnored var onCopied: () -> Void = {}
+    /// Called with the text of every newly captured clip (not re-copies from history).
+    @ObservationIgnored var onRecorded: (String) -> Void = { _ in }
     @ObservationIgnored let confirmer: Confirmer
     @ObservationIgnored private var lastCount = -1
     @ObservationIgnored private var timer: Timer?
@@ -165,6 +167,7 @@ final class ClipboardStore {
         items.insert(item, at: 0)
         trim()
         save()
+        onRecorded(text)
     }
 
     // MARK: Limit
