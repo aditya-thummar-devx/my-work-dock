@@ -129,6 +129,15 @@ final class ClipboardStoreTests: XCTestCase {
         XCTAssertEqual(count, 1)
     }
 
+    func testRecordNotifiesOnRecordedWithTheClipText() {
+        let (store, pb) = make()
+        var texts: [String] = []
+        store.onRecorded = { texts.append($0) }
+        copy("a", store, pb)
+        copy("b", store, pb)
+        XCTAssertEqual(texts, ["a", "b"])
+    }
+
     func testDoubleClickCopiesWithoutHintAndSingleClickShowsThenHidesTheHint() async {
         let (store, pb) = make()
         copy("a", store, pb)

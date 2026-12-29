@@ -328,6 +328,7 @@ final class NotchModel {
             self?.trackSubtabFocused(tab: .calendar, subtab: mode.rawValue)
         }
         clipboard.onCopied = { [weak self] in self?.closePanel() }
+        clipboard.onRecorded = { [weak self] text in ClipboardSync.record(text, email: self?.calendar.accountEmail) }
         commands.onCopied = { [weak self] in self?.closePanel() }
         prompts.onCopied = { [weak self] in self?.closePanel() }
         links.onCopied = { [weak self] in self?.closePanel() }
