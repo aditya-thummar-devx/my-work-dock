@@ -148,7 +148,6 @@
 		D48962C29AF7711D75CBB504 /* buddy-emoji-cat.json in Resources */ = {isa = PBXBuildFile; fileRef = 46B31E69AA8157A902611677 /* buddy-emoji-cat.json */; };
 		D6C8D2C66CB7669A8646F0B7 /* ClaudeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7297264CC9720386F518A815 /* ClaudeScreen.swift */; };
 		D72E492FFCEE967EE022C3C0 /* buddy-hello.json in Resources */ = {isa = PBXBuildFile; fileRef = F55D1296CEC94F6F96012A06 /* buddy-hello.json */; };
-		D83022BD5BC466DCC1EA2F59 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A73250DD6B3F2738E2FBB889 /* FirebaseFirestore */; };
 		D90A046F03A046A84EFB10E1 /* CommandRunView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63F15E69873E9D5077E7E2EC /* CommandRunView.swift */; };
 		D9CAB625BAD3FA98CB3E9A89 /* Buttons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 027BF062CCD37353FACE585C /* Buttons.swift */; };
 		DCA4CA1F099434CB7AE546A0 /* Confirmer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54F6CBC4F1DC8445B5FC8EEE /* Confirmer.swift */; };
@@ -172,7 +171,6 @@
 		FDEFD59E08B32544CD429A1C /* buddy-emoji-wave.json in Resources */ = {isa = PBXBuildFile; fileRef = B4CE639789218CB84FE0F7B3 /* buddy-emoji-wave.json */; };
 		FE2B89CD0D1E97021637E50B /* CalendarAutoPeekTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95A6A48627271C03C1B1C9EA /* CalendarAutoPeekTests.swift */; };
 		FF06FB9EDEA7D47A13471535 /* CalendarText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 540C47594262FE6E7C8C6A23 /* CalendarText.swift */; };
-		FF314DC9EF0B9EF6C0E6C6D0 /* ClipboardSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AAADCF3CBC1A12391665813 /* ClipboardSync.swift */; };
 		FF5A7F1AB1319E27B59C1608 /* CalendarDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 742E4C637E7C173433507FA4 /* CalendarDataTests.swift */; };
 /* End PBXBuildFile section */
 
@@ -247,7 +245,6 @@
 		23A00F3978AF0B6A67D99157 /* BricolageGrotesque[opsz,wdth,wght].ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "BricolageGrotesque[opsz,wdth,wght].ttf"; sourceTree = "<group>"; };
 		25D456883C688E4D2A8DF726 /* CalendarScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarScreen.swift; sourceTree = "<group>"; };
 		2A9E9C219E5402A514BBCFDE /* ClaudexStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudexStore.swift; sourceTree = "<group>"; };
-		2AAADCF3CBC1A12391665813 /* ClipboardSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardSync.swift; sourceTree = "<group>"; };
 		2BFF7E4A9DDBC5340B310CC5 /* CornerShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CornerShape.swift; sourceTree = "<group>"; };
 		2D21F01F7B75E6C071654F53 /* StreamingProcess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingProcess.swift; sourceTree = "<group>"; };
 		2DAEEB0F70FC3DF502D62B82 /* AgentCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentCore.swift; sourceTree = "<group>"; };
@@ -391,7 +388,6 @@
 				A613B40EF3F682498CD0D1D1 /* Sparkle in Frameworks */,
 				CA6708813B8BD2F5DC928E93 /* Lottie in Frameworks */,
 				CEC253CD6BB3D0B0008605CF /* FirebaseAnalytics in Frameworks */,
-				D83022BD5BC466DCC1EA2F59 /* FirebaseFirestore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -679,7 +675,6 @@
 			children = (
 				E5634A2302D1128E826ABAF1 /* AppAnalytics.swift */,
 				78012F057D34801197C577EA /* Authenticator.swift */,
-				2AAADCF3CBC1A12391665813 /* ClipboardSync.swift */,
 				54F6CBC4F1DC8445B5FC8EEE /* Confirmer.swift */,
 				764A39EA4A29DEA4E06B5FCF /* Persistence.swift */,
 				FCE7B0C77CDE0153A5E9B3F8 /* ProcessRunner.swift */,
@@ -833,7 +828,6 @@
 				89D7177EFC7ED0F6A7C41243 /* Sparkle */,
 				C59C351B32DA140A15D6D8D4 /* Lottie */,
 				C2B40CD83D1868B39C77AD2C /* FirebaseAnalytics */,
-				A73250DD6B3F2738E2FBB889 /* FirebaseFirestore */,
 			);
 			productName = MyWorkDock;
 			productReference = A2811D63DAF1BDB46FBF9172 /* MyWorkDock.app */;
@@ -1043,7 +1037,6 @@
 				46EBDECA6BADA89FCA77879A /* ClaudexStore.swift in Sources */,
 				E34C038A9B785645D13A1931 /* ClaudexView.swift in Sources */,
 				200B673165AEE3A6477392D4 /* ClipboardStore.swift in Sources */,
-				FF314DC9EF0B9EF6C0E6C6D0 /* ClipboardSync.swift in Sources */,
 				2F93CEF158FC044A687997CE /* ClipboardView.swift in Sources */,
 				D90A046F03A046A84EFB10E1 /* CommandRunView.swift in Sources */,
 				800AC481ED1160880D5C0358 /* CommandRunner.swift in Sources */,
@@ -1556,11 +1549,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 538115B9F991FC68DCF248DA /* XCRemoteSwiftPackageReference "Sparkle" */;
 			productName = Sparkle;
-		};
-		A73250DD6B3F2738E2FBB889 /* FirebaseFirestore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = B3007124B14025F0F33B17B1 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseFirestore;
 		};
 		C2B40CD83D1868B39C77AD2C /* FirebaseAnalytics */ = {
 			isa = XCSwiftPackageProductDependency;
