@@ -54,8 +54,6 @@ targets:
       - package: Lottie
       - package: Firebase
         product: FirebaseAnalytics
-      - package: Firebase
-        product: FirebaseFirestore
       # The agent hook ships inside the app (Contents/MacOS/mwd-hook); see Features/Agents.
       - target: mwd-hook
         embed: true
